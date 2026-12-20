@@ -1,82 +1,47 @@
-# Очистка данных
+# Hotel Review Score Prediction
 
-Учебный проект по разведовательному анализу данных: исследование отзывов об отелях и построение модели машинного обучения.
+🇬🇧 English | [🇷🇺 Русский](README.ru.md)
 
-## Описание
+Cleaning and feature engineering on Booking reviews of European hotels, then predicting the reviewer's score. The work is in [`booking.ipynb`](booking.ipynb).
 
-Целью проекта является подготовить данные из csv файла для того, чтобы их можно было использовать в обучении модели. Работа выполняется в ноутбуке [`booking.ipynb`](booking.ipynb)
+**Result:** Random Forest — **MAPE 0.132** (the score is predicted with ~13% error on average).
 
+**Stack:** Python · pandas · scikit-learn · seaborn · plotly · matplotlib
 
-## Структура датафрейма
+![Numeric feature importance](graphics/barh2.png)
 
-Основные таблицы:
+## Data
 
-| Колонка | Описание |
-|---------|----------|
-| `hotel_address` | адрес отеля |
-| `additional_number_of_scoring` | дата, когда рецензент разместил соответствующий отзыв |
-| `average_score` | средний балл отеля, рассчитанный на основе последнего комментария за последний год |
-| `hotel_name` | название отеля |
-| `reviewer_nationality` | страна рецензента |
-| `negative_review` | отрицательный отзыв, который рецензент дал отелю |
-| `review_total_negative_word_counts` | общее количество слов в отрицательном отзыве |
-| `positive_review` | положительный отзыв, который рецензент дал отелю |
-| `review_total_positive_word_counts` | общее количество слов в положительном отзыве |
-| `reviewer_score` | оценка, которую рецензент поставил отелю на основе своего опыта |
-| `total_number_of_reviews_reviewer_has_given` | количество отзывов, которые рецензенты дали в прошлом |
-| `total_number_of_reviews` | общее количество действительных отзывов об отеле |
-| `tags` | теги, которые рецензент дал отелю |
-| `days_since_review` | количество дней между датой проверки и датой очистки |
-| `additional_number_of_scoring` | есть также некоторые гости, которые просто поставили оценку сервису, но не оставили отзыв. Это число указывает, сколько там действительных оценок без проверки |
-| `lat` | географическая широта отеля |
-| `lng` | географическая долгота отеля |
+386 803 reviews of hotels in Europe and the UK (`hotels.zip`): hotel address and name, average score, review date, reviewer nationality, negative and positive review texts with word counts, tags, coordinates. Target — `reviewer_score`.
 
+## Solution
 
-## Стек
+1. **Cleaning:** 307 duplicates removed, data types fixed, gaps in coordinates filled using the hotel's country.
+2. **Feature engineering:**
+   - country and city from the address;
+   - most popular tags (trip type, room type, number of nights);
+   - "typical" words in hotel names (Plaza, Park, Grand…);
+   - reviewer nationality groups;
+   - "no negative" / "no positive" flags;
+   - days since the review.
+3. **Feature selection:** correlation heatmaps, χ² for categorical features, Random Forest importance for numeric ones.
+4. **Model:** `RandomForestRegressor` (100 trees), 75/25 train/test split.
 
-- Python 3.10+
-- pandas — вывод результатов запросов
-- matplotlib — визуализация данных
-- plotly — визуализация данных
-- seaborn — визуализация данных
-- sklearn - модели машинного обучения
-- Jupyter Notebook — среда выполнения
-
-## Быстрый старт
-
-### 1. Клонировать репозиторий
-
-```bash
-git clone <url-репозитория>
-```
-
-### 2. Создать виртуальное окружение и установить зависимости
+## Run
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+.venv\Scripts\activate        # Linux / macOS: source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 3. Запустить ноутбук
-
-```bash
 jupyter notebook booking.ipynb
 ```
 
-Выполните ячейки сверху вниз. 
-
-## Структура проекта
+## Structure
 
 ```
-hotels_proj/
-├── booking.ipynb   # Основной ноутбук с SQL-запросами и выводами
-├── requirements.txt   # Зависимости Python
-├── .env    
-├── graphics           # папка с графиками
+├── booking.ipynb      # main notebook: cleaning, features, model
+├── requirements.txt   # dependencies
+├── hotels.zip         # data (zipped csv)
+├── graphics/          # charts
 └── README.md
 ```
-
-## Автор
-
-Учебный проект в рамках курса по анализу данных (Skillfactory).
